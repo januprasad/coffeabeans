@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Coffee Cup Body (CoffeeCream) -->
+    <path
+        android:fillColor="#D4956A"
+        android:pathData="M34,45 L30,90 Q30,95 35,95 L73,95 Q78,95 78,90 L74,45 Z" />
+
+    <!-- Cup Sleeve (CoffeeRoast) -->
+    <path
+        android:fillColor="#6B3A2A"
+        android:pathData="M33,63 L31.5,83 L76.5,83 L75,63 Z" />
+
+    <!-- Logo on Sleeve (CoffeeGold) -->
+    <path
+        android:fillColor="#C8965A"
+        android:pathData="M54,73m-6,0a6,6 0 1,0 12,0a6,6 0 1,0 -12,0" />
+
+    <!-- Foam Top (MilkFoam) -->
+    <path
+        android:fillColor="#EDD9C0"
+        android:pathData="M54,45m-23,0a23,4 0 1,0 46,0a23,4 0 1,0 -46,0" />
+
+    <!-- Steam 1 -->
+    <path
+        android:strokeColor="#80EDD9C0"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:pathData="M48,37 Q46,32 48,27 Q50,22 48,17" />
+
+    <!-- Steam 2 -->
+    <path
+        android:strokeColor="#A0EDD9C0"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:pathData="M54,35 Q52,30 54,25 Q56,20 54,15" />
+
+    <!-- Steam 3 -->
+    <path
+        android:strokeColor="#80EDD9C0"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:pathData="M60,37 Q58,32 60,27 Q62,22 60,17" />
+
+</vector>

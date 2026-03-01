@@ -1,0 +1,408 @@
+package com.github.coffeabeans.ui.screens
+
+import androidx.compose.animation.*
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ShoppingBag
+import androidx.compose.material.icons.outlined.WbSunny
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.github.coffeabeans.data.model.CoffeeSize
+import com.github.coffeabeans.data.model.MilkType
+import com.github.coffeabeans.data.model.SugarLevel
+import com.github.coffeabeans.ui.components.*
+import com.github.coffeabeans.ui.theme.*
+import com.github.coffeabeans.viewmodel.CoffeeOrderViewModel
+import kotlin.math.abs
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun OrderScreen(viewModel: CoffeeOrderViewModel) {
+    val uiState by viewModel.uiState.collectAsState()
+    val menu = uiState.coffeeMenu
+    if (menu.isEmpty()) return
+
+    val pagerState = rememberPagerState(pageCount = { menu.size })
+    var showHistory by remember { mutableStateOf(false) }
+
+    // Sync pager page → ViewModel selected index
+    LaunchedEffect(pagerState.currentPage) {
+        viewModel.selectCoffee(pagerState.currentPage)
+    }
+
+    // ── Size swipe gesture state ─────────────────────────────────────────────
+    val sizes = CoffeeSize.entries
+    var dragAccum by remember { mutableFloatStateOf(0f) }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(ParchmentBg)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .systemBarsPadding()
+        ) {
+            // ── Top Bar ──────────────────────────────────────────────────────
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp, vertical = 16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Top
+            ) {
+                Column {
+                    Text(
+                        text = "GOOD MORNING",
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            letterSpacing = 2.sp,
+                            color = CoffeeBrown
+                        )
+                    )
+                    Text(
+                        text = "Jane Kate",
+                        style = MaterialTheme.typography.displayMedium,
+                        color = TextDark
+                    )
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // Sun icon
+                    Box(
+                        modifier = Modifier
+                            .size(42.dp)
+                            .clip(CircleShape)
+                            .background(MilkFoam),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            Icons.Outlined.WbSunny,
+                            contentDescription = "Theme",
+                            tint = CoffeeBrown,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                    // Bag icon with badge
+                    Box {
+                        Box(
+                            modifier = Modifier
+                                .size(42.dp)
+                                .clip(CircleShape)
+                                .background(MilkFoam),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                Icons.Filled.ShoppingBag,
+                                contentDescription = "Orders",
+                                tint = CoffeeBeans,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                        if (uiState.currentOrders.isNotEmpty()) {
+                            Box(
+                                modifier = Modifier
+                                    .size(16.dp)
+                                    .clip(CircleShape)
+                                    .background(CoffeeBrown)
+                                    .align(Alignment.TopEnd),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = uiState.currentOrders.size.toString(),
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        fontSize = 9.sp,
+                                        color = WarmWhite
+                                    )
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            // ── Coffee Pager (Bag Illustration + Info) ────────────────────────
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(horizontal = 40.dp),
+                pageSpacing = 16.dp
+            ) { page ->
+                val coffee = menu[page]
+                val pageOffset = (pagerState.currentPage - page) +
+                    pagerState.currentPageOffsetFraction
+                val scale by animateFloatAsState(
+                    targetValue = if (abs(pageOffset) < 0.5f)
+                        1f - (abs(pageOffset) * 0.1f)
+                    else 0.9f,
+                    label = "pageScale"
+                )
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .scale(scale),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Spacer(Modifier.height(8.dp))
+                    CoffeeBagIllustration(
+                        coffeeIndex = page,
+                        modifier = Modifier.size(160.dp, 160.dp)
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = coffee.name,
+                        style = MaterialTheme.typography.displayLarge.copy(fontSize = 30.sp),
+                        color = TextDark,
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = coffee.tagline,
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            color = CoffeeBrown,
+                            letterSpacing = 0.5.sp
+                        ),
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = coffee.description,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = TextLight,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(horizontal = 32.dp)
+                    )
+                    Spacer(Modifier.height(14.dp))
+                }
+            }
+
+            // Page Indicator
+            PageIndicator(
+                count = menu.size,
+                current = pagerState.currentPage,
+                modifier = Modifier.align(Alignment.CenterHorizontally)
+            )
+
+            Spacer(Modifier.height(24.dp))
+
+            // ── Order Panel (white-ish card) ──────────────────────────────────
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                    .background(WarmWhite)
+                    .padding(horizontal = 24.dp, vertical = 20.dp)
+            ) {
+
+                // ── Size Section ─────────────────────────────────────────────
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.Top
+                ) {
+                    Column {
+                        Text(
+                            "SELECT SIZE",
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                letterSpacing = 1.5.sp
+                            ),
+                            color = TextDark
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            "← swipe to change →",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = TextLight
+                        )
+                    }
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(
+                            "Price",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = TextLight
+                        )
+                        Text(
+                            "${"$"}${"%.2f".format(uiState.currentPrice)}",
+                            style = MaterialTheme.typography.displayMedium.copy(
+                                fontSize = 28.sp,
+                                color = TextDark
+                            )
+                        )
+                    }
+                }
+
+                Spacer(Modifier.height(12.dp))
+
+                // Size chips with swipe gesture
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(MilkFoam)
+                        .padding(6.dp)
+                        .pointerInput(uiState.selectedSize) {
+                            detectHorizontalDragGestures(
+                                onDragEnd = { dragAccum = 0f },
+                                onDragCancel = { dragAccum = 0f }
+                            ) { _, delta ->
+                                dragAccum += delta
+                                if (abs(dragAccum) > 60f) {
+                                    val currentIdx = sizes.indexOf(uiState.selectedSize)
+                                    if (dragAccum < 0 && currentIdx < sizes.size - 1) {
+                                        viewModel.selectSize(sizes[currentIdx + 1])
+                                    } else if (dragAccum > 0 && currentIdx > 0) {
+                                        viewModel.selectSize(sizes[currentIdx - 1])
+                                    }
+                                    dragAccum = 0f
+                                }
+                            }
+                        },
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    sizes.forEach { size ->
+                        SizeChip(
+                            size = size,
+                            isSelected = size == uiState.selectedSize,
+                            onClick = { viewModel.selectSize(size) }
+                        )
+                    }
+                }
+
+                Spacer(Modifier.height(20.dp))
+
+                // ── Milk Section ─────────────────────────────────────────────
+                Text(
+                    "MILK",
+                    style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 1.5.sp),
+                    color = TextDark
+                )
+                Spacer(Modifier.height(8.dp))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    MilkType.entries.forEach { milk ->
+                        OptionChip(
+                            label = milk.label,
+                            isSelected = milk == uiState.selectedMilk,
+                            onClick = { viewModel.selectMilk(milk) }
+                        )
+                    }
+                }
+
+                Spacer(Modifier.height(16.dp))
+
+                // ── Sugar Section ────────────────────────────────────────────
+                Text(
+                    "SUGAR",
+                    style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 1.5.sp),
+                    color = TextDark
+                )
+                Spacer(Modifier.height(8.dp))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    SugarLevel.entries.forEach { sugar ->
+                        OptionChip(
+                            label = sugar.label,
+                            isSelected = sugar == uiState.selectedSugar,
+                            onClick = { viewModel.selectSugar(sugar) }
+                        )
+                    }
+                }
+
+                Spacer(Modifier.height(24.dp))
+
+                // ── Bottom: Quantity + Add Order ─────────────────────────────
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    QuantityControl(
+                        quantity = uiState.quantity,
+                        onIncrement = viewModel::incrementQuantity,
+                        onDecrement = viewModel::decrementQuantity
+                    )
+
+                    Button(
+                        onClick = viewModel::placeOrder,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(54.dp),
+                        shape = RoundedCornerShape(50),
+                        colors = ButtonDefaults.buttonColors(containerColor = CoffeeBeans)
+                    ) {
+                        // coffee cup icon drawn inline
+                        Text("☕", fontSize = 18.sp)
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = "Add Order",
+                            style = MaterialTheme.typography.titleLarge.copy(
+                                fontFamily = PlayfairDisplay
+                            ),
+                            color = WarmWhite
+                        )
+                        Spacer(Modifier.weight(1f))
+                        Text(
+                            text = "${"$"}${"%.2f".format(uiState.totalWithQuantity)}",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = WarmWhite
+                        )
+                    }
+                }
+
+                Spacer(Modifier.height(16.dp))
+            }
+        }
+
+        // ── History Sidebar ──────────────────────────────────────────────────
+        HistorySidebar(
+            isOpen = showHistory,
+            onToggle = { showHistory = !showHistory },
+            orders = uiState.currentOrders
+        )
+
+        // ── Receipt overlay ──────────────────────────────────────────────────
+        AnimatedVisibility(
+            visible = uiState.showReceipt,
+            enter = slideInVertically(
+                initialOffsetY = { it },
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                    stiffness = Spring.StiffnessMedium
+                )
+            ) + fadeIn(),
+            exit = slideOutVertically(targetOffsetY = { it }) + fadeOut()
+        ) {
+            uiState.lastPlacedOrder?.let { order ->
+                ReceiptScreen(
+                    order = order,
+                    onDismiss = viewModel::dismissReceipt
+                )
+            }
+        }
+    }
+}
