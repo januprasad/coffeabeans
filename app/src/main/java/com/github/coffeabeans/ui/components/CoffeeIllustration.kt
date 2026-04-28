@@ -1,61 +1,63 @@
 package com.github.coffeabeans.ui.components
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.github.coffeabeans.R
+import com.airbnb.lottie.compose.*
+
+/** Maps each coffee index to its Lottie asset filename inside assets/lottie/. */
+private fun lottieAsset(coffeeIndex: Int): String = when (coffeeIndex) {
+    0 -> "lottie/lottie_espresso.json"
+    1 -> "lottie/lottie_cappuccino.json"
+    2 -> "lottie/lottie_latte.json"
+    3 -> "lottie/lottie_coldbrew.json"
+    4 -> "lottie/lottie_flatwhite.json"
+    else -> "lottie/lottie_espresso.json"
+}
 
 @Composable
 fun CoffeeBagIllustration(
     coffeeIndex: Int,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    offset: Float = 0f
 ) {
-    val resId = when (coffeeIndex) {
-        0 -> R.drawable.ic_coffee_espresso
-        1 -> R.drawable.ic_coffee_cappuccino
-        2 -> R.drawable.ic_coffee_latte
-        3 -> R.drawable.ic_coffee_coldbrew
-        4 -> R.drawable.ic_coffee_flatwhite
-        else -> R.drawable.ic_coffee_espresso
-    }
+    val assetName = lottieAsset(coffeeIndex)
 
-    val scale by animateFloatAsState(
-        targetValue = 1f,
-        animationSpec = tween(400),
-        label = "scale"
+    // Load and loop the Lottie animation
+    val composition by rememberLottieComposition(
+        LottieCompositionSpec.Asset(assetName)
     )
+    val progress by animateLottieCompositionAsState(
+        composition = composition,
+        iterations = LottieConstants.IterateForever,
+        isPlaying = true,
+        restartOnPlay = false
+    )
+
+    // Pager-driven transform: float, tilt, scale, and fade
+    val rotation = offset * 25f
+    val pagerScale = 1f - (kotlin.math.abs(offset) * 0.15f)
+    val pagerAlpha = 1f - kotlin.math.abs(offset) * 0.4f
 
     Box(
         modifier = modifier
             .size(180.dp, 200.dp)
-            .scale(scale),
+            .graphicsLayer {
+                rotationZ = rotation
+                scaleX = pagerScale
+                scaleY = pagerScale
+                alpha = pagerAlpha
+            },
         contentAlignment = Alignment.Center
     ) {
-        Image(
-            painter = painterResource(id = resId),
-            contentDescription = null,
+        LottieAnimation(
+            composition = composition,
+            progress = { progress },
             modifier = Modifier.fillMaxSize()
-        )
-
-        // ☕ icon sitting in the center logo medallion of the cup
-        Text(
-            text = "☕",
-            fontSize = 24.sp,
-            modifier = Modifier
-                .offset(y = 10.dp) // Adjusted to center within the medallion at (60, 80) in 120x140 viewport
         )
     }
 }

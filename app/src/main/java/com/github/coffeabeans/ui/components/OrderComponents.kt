@@ -1,7 +1,7 @@
 package com.github.coffeabeans.ui.components
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.Spring
 import androidx.compose.foundation.background
@@ -52,58 +52,88 @@ fun PageIndicator(
     }
 }
 
-// ── Size Chip ───────────────────────────────────────────────────────────────
+// ── Size Selector ─────────────────────────────────────────────────────────────
 @Composable
-fun RowScope.SizeChip(
-    size: CoffeeSize,
-    isSelected: Boolean,
-    onClick: () -> Unit
+fun SlidingSizeSelector(
+    sizes: List<CoffeeSize>,
+    selectedSize: CoffeeSize,
+    onSizeSelected: (CoffeeSize) -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    // Animate background and text colours
-    val animSpec = spring<Color>(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium)
-    val bg    by animateColorAsState(targetValue = if (isSelected) CoffeeBrown else MilkFoam,  animationSpec = animSpec, label = "sizeBg")
-    val textC by animateColorAsState(targetValue = if (isSelected) WarmWhite   else TextMedium, animationSpec = animSpec, label = "sizeTxt")
-    val ozC   by animateColorAsState(targetValue = if (isSelected) Color(0xFFDEB895) else TextLight, animationSpec = animSpec, label = "sizeOz")
+    val selectedIndex = sizes.indexOf(selectedSize)
 
-    // Animate a subtle scale pop on selection
-    val scale by animateFloatAsState(
-        targetValue = if (isSelected) 0.90f else 1f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
-        label = "sizeScale"
-    )
-
-    Box(
-        modifier = Modifier
-            .weight(1.25f)
-            .aspectRatio(1.25f)
-            .scale(scale)
-            .clip(RoundedCornerShape(14.dp))
-            .background(bg)
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = onClick
-            ),
-        contentAlignment = Alignment.Center
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(72.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(MilkFoam)
+            .padding(4.dp)
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = size.label,
-                style = MaterialTheme.typography.titleLarge.copy(
-                    fontSize = 20.sp,
-                    fontFamily = PlayfairDisplay
-                ),
-                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                color = textC
-            )
-            Spacer(Modifier.height(2.dp))
-            Text(
-                text = size.oz,
-                style = MaterialTheme.typography.labelSmall.copy(
-                    fontFamily = PlayfairDisplay
-                ),
-                color = ozC
-            )
+        val maxWidth = maxWidth
+        val itemWidth = maxWidth / sizes.size
+
+        val indicatorOffset by animateDpAsState(
+            targetValue = itemWidth * selectedIndex,
+            animationSpec = spring(
+                dampingRatio = Spring.DampingRatioMediumBouncy,
+                stiffness = Spring.StiffnessLow
+            ),
+            label = "indicatorOffset"
+        )
+
+        // Sliding background indicator
+        Box(
+            modifier = Modifier
+                .offset(x = indicatorOffset)
+                .width(itemWidth)
+                .fillMaxHeight()
+                .padding(2.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(CoffeeBrown)
+        )
+
+        Row(modifier = Modifier.fillMaxWidth()) {
+            sizes.forEach { size ->
+                val isSelected = size == selectedSize
+                val contentColor by animateColorAsState(
+                    targetValue = if (isSelected) WarmWhite else TextMedium,
+                    animationSpec = spring(stiffness = Spring.StiffnessLow),
+                    label = "contentColor"
+                )
+
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onClick = { onSizeSelected(size) }
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text = size.label,
+                            style = MaterialTheme.typography.titleLarge.copy(
+                                fontSize = 18.sp,
+                                fontFamily = PlayfairDisplay
+                            ),
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                            color = contentColor
+                        )
+                        Text(
+                            text = size.oz,
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontSize = 10.sp,
+                                fontFamily = PlayfairDisplay
+                            ),
+                            color = if (isSelected) Color(0xFFDEB895) else TextLight
+                        )
+                    }
+                }
+            }
         }
     }
 }

@@ -167,7 +167,8 @@ fun OrderScreen(viewModel: CoffeeOrderViewModel) {
                     Spacer(Modifier.height(8.dp))
                     CoffeeBagIllustration(
                         coffeeIndex = page,
-                        modifier = Modifier.size(160.dp, 160.dp)
+                        modifier = Modifier.size(160.dp, 160.dp),
+                        offset = pageOffset
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(
@@ -254,40 +255,29 @@ fun OrderScreen(viewModel: CoffeeOrderViewModel) {
 
                 Spacer(Modifier.height(12.dp))
 
-                // Size chips with swipe gesture
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(MilkFoam)
-                        .padding(6.dp)
-                        .pointerInput(uiState.selectedSize) {
-                            detectHorizontalDragGestures(
-                                onDragEnd = { dragAccum = 0f },
-                                onDragCancel = { dragAccum = 0f }
-                            ) { _, delta ->
-                                dragAccum += delta
-                                if (abs(dragAccum) > 60f) {
-                                    val currentIdx = sizes.indexOf(uiState.selectedSize)
-                                    if (dragAccum < 0 && currentIdx < sizes.size - 1) {
-                                        viewModel.selectSize(sizes[currentIdx + 1])
-                                    } else if (dragAccum > 0 && currentIdx > 0) {
-                                        viewModel.selectSize(sizes[currentIdx - 1])
-                                    }
-                                    dragAccum = 0f
+                // Smooth Sliding Size Selector
+                SlidingSizeSelector(
+                    sizes = sizes,
+                    selectedSize = uiState.selectedSize,
+                    onSizeSelected = { viewModel.selectSize(it) },
+                    modifier = Modifier.pointerInput(uiState.selectedSize) {
+                        detectHorizontalDragGestures(
+                            onDragEnd = { dragAccum = 0f },
+                            onDragCancel = { dragAccum = 0f }
+                        ) { _, delta ->
+                            dragAccum += delta
+                            if (abs(dragAccum) > 60f) {
+                                val currentIdx = sizes.indexOf(uiState.selectedSize)
+                                if (dragAccum < 0 && currentIdx < sizes.size - 1) {
+                                    viewModel.selectSize(sizes[currentIdx + 1])
+                                } else if (dragAccum > 0 && currentIdx > 0) {
+                                    viewModel.selectSize(sizes[currentIdx - 1])
                                 }
+                                dragAccum = 0f
                             }
-                        },
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    sizes.forEach { size ->
-                        SizeChip(
-                            size = size,
-                            isSelected = size == uiState.selectedSize,
-                            onClick = { viewModel.selectSize(size) }
-                        )
+                        }
                     }
-                }
+                )
 
                 Spacer(Modifier.height(20.dp))
 
