@@ -16,6 +16,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.LocalCafe
 import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -367,26 +368,53 @@ fun OrderScreen(viewModel: CoffeeOrderViewModel) {
                         onClick = viewModel::placeOrder,
                         modifier = Modifier
                             .weight(1f)
-                            .height(54.dp),
-                        shape = RoundedCornerShape(50),
-                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+                            .wrapContentHeight(),
+                        shape = RoundedCornerShape(24.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
                     ) {
-                        // coffee cup icon drawn inline
-                        Text("☕", fontSize = 18.sp)
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            text = "Add Order",
-                            style = MaterialTheme.typography.titleLarge.copy(
-                                fontFamily = PlayfairDisplay
-                            ),
-                            color = MaterialTheme.colorScheme.onPrimary
-                        )
-                        Spacer(Modifier.weight(1f))
-                        Text(
-                            text = "${uiState.currencySymbol}${"%.2f".format(uiState.totalWithQuantity)}",
-                            style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.onPrimary
-                        )
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalAlignment = Alignment.Start
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    Icons.Outlined.LocalCafe,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(8.dp),
+                                    tint = MaterialTheme.colorScheme.onPrimary
+                                )
+                                Spacer(Modifier.width(4.dp))
+                                Text(
+                                    text = "Add Order",
+                                    style = MaterialTheme.typography.titleLarge.copy(
+                                        fontSize = 8.sp,
+                                        fontWeight = FontWeight.SemiBold
+                                    ),
+                                    color = MaterialTheme.colorScheme.onPrimary
+                                )
+                            }
+                            
+                            Spacer(Modifier.height(4.dp))
+                            
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(1.dp)
+                                    .background(MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.5f))
+                            )
+                            
+                            Spacer(Modifier.height(4.dp))
+                            
+                            Text(
+                                text = "${uiState.currencySymbol}${"%.2f".format(uiState.totalWithQuantity)}",
+                                style = MaterialTheme.typography.headlineMedium.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 16.sp
+                                ),
+                                color = MaterialTheme.colorScheme.onPrimary
+                            )
+                        }
                     }
                 }
 
