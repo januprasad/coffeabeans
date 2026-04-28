@@ -38,7 +38,8 @@ fun HistorySidebar(
     isOpen: Boolean,
     onToggle: () -> Unit,
     orders: List<OrderItem>,
-    currencySymbol: String = "$"
+    currencySymbol: String = "$",
+    isRupee: Boolean = false
 ) {
     val configuration = LocalConfiguration.current
     val screenWidth = configuration.screenWidthDp.dp
@@ -150,7 +151,7 @@ fun HistorySidebar(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     items(orders) { order ->
-                        HistoryCard(order, currencySymbol)
+                        HistoryCard(order, currencySymbol, isRupee)
                     }
                 }
             }
@@ -164,7 +165,7 @@ fun HistorySidebar(
                     y = screenHeight * 0.28f
                 )
                 .size(tabWidth, 56.dp)
-                .clip(RoundedCornerShape(topEnd = 14.dp, bottomEnd = 14.dp))
+                .clip(RoundedCornerShape(topEnd = 50.dp, bottomEnd = 50.dp))
                 .background(CoffeeRoast)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
@@ -193,8 +194,10 @@ fun CoffeeBeanDecoration(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun HistoryCard(order: OrderItem, currencySymbol: String = "$") {
+fun HistoryCard(order: OrderItem, currencySymbol: String = "$", isRupee: Boolean = false) {
     val dateFormat = remember { SimpleDateFormat("EEE h:mm", Locale.getDefault()) }
+    val conversionRate = 83.0f
+    val displayPrice = if (isRupee) order.totalPrice * conversionRate else order.totalPrice
     
     Box(
         modifier = Modifier
@@ -252,7 +255,7 @@ fun HistoryCard(order: OrderItem, currencySymbol: String = "$") {
                 )
                 
                 Text(
-                    text = "${currencySymbol}${"%.2f".format(order.totalPrice)}",
+                    text = "${currencySymbol}${"%.2f".format(displayPrice)}",
                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
                     color = Color.White,
                     fontWeight = FontWeight.Bold

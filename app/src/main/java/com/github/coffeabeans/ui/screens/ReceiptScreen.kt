@@ -39,8 +39,12 @@ import kotlin.math.floor
 fun ReceiptScreen(
     order: OrderItem,
     onDismiss: () -> Unit,
-    currencySymbol: String = "$"
+    currencySymbol: String = "$",
+    isRupee: Boolean = false
 ) {
+    val conversionRate = 83.0f
+    val formatPrice: (Float) -> Float = { if (isRupee) it * conversionRate else it }
+
     // dim backdrop
     Box(
         modifier = Modifier
@@ -214,7 +218,7 @@ fun ReceiptScreen(
                             modifier = Modifier.width(40.dp)
                         )
                         Text(
-                            "${currencySymbol}${"%.2f".format(order.coffee.basePrice * order.size.multiplier * order.quantity)}",
+                            "${currencySymbol}${"%.2f".format(formatPrice(order.coffee.basePrice * order.size.multiplier) * order.quantity)}",
                             style = MaterialTheme.typography.bodyMedium,
                             color = TextDark,
                             textAlign = TextAlign.End,
@@ -248,7 +252,7 @@ fun ReceiptScreen(
                                 modifier = Modifier.width(40.dp)
                             )
                             Text(
-                                "${currencySymbol}${"%.2f".format(order.milk.extraCost)}",
+                                "${currencySymbol}${"%.2f".format(formatPrice(order.milk.extraCost))}",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = TextMedium,
                                 textAlign = TextAlign.End,
@@ -270,7 +274,7 @@ fun ReceiptScreen(
                             Text("1", style = MaterialTheme.typography.labelSmall, color = TextMedium,
                                 textAlign = TextAlign.Center, modifier = Modifier.width(40.dp))
                             Text(
-                                "${currencySymbol}0.50",
+                                "${currencySymbol}${"%.2f".format(formatPrice(0.50f))}",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = TextMedium,
                                 textAlign = TextAlign.End,
@@ -294,7 +298,7 @@ fun ReceiptScreen(
                         Text("1", style = MaterialTheme.typography.labelSmall, color = TextMedium,
                             textAlign = TextAlign.Center, modifier = Modifier.width(40.dp))
                         Text(
-                            "${currencySymbol}0.00",
+                            "${currencySymbol}${"%.2f".format(formatPrice(0.00f))}",
                             style = MaterialTheme.typography.labelSmall,
                             color = TextMedium,
                             textAlign = TextAlign.End,
@@ -308,7 +312,11 @@ fun ReceiptScreen(
                 Spacer(Modifier.height(10.dp))
 
                 // ── Subtotal / Tax / Total ────────────────────────────────────
-                val subtotal = order.totalPrice
+                val coffeePrice = order.coffee.basePrice * order.size.multiplier
+                val milkPrice = if (order.milk != MilkType.NONE && order.milk != MilkType.WHOLE) order.milk.extraCost else 0.50f
+                val unitPriceUsd = coffeePrice + milkPrice
+                
+                val subtotal = formatPrice(unitPriceUsd) * order.quantity
                 val tax = subtotal * 0.08f
                 val total = subtotal + tax
 

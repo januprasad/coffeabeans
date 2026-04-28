@@ -23,7 +23,7 @@ data class CoffeeOrderUiState(
     val lastPlacedOrder: OrderItem? = null,
     val showReceipt: Boolean = false,
     val isDarkTheme: Boolean = false,
-    val isRupee: Boolean = false
+    val isRupee: Boolean = true
 ) {
     val selectedCoffee: CoffeeItem? get() = coffeeMenu.getOrNull(selectedCoffeeIndex)
     
@@ -80,6 +80,10 @@ class CoffeeOrderViewModel : ViewModel() {
     fun placeOrder() {
         val state = _uiState.value
         val coffee = state.selectedCoffee ?: return
+        
+        // Always store unit price in base currency (USD) for history consistency
+        val baseUnitPrice = (coffee.basePrice * state.selectedSize.multiplier) + state.selectedMilk.extraCost
+        
         orderCounter++
         val newOrder = OrderItem(
             orderId = orderCounter,
@@ -88,7 +92,7 @@ class CoffeeOrderViewModel : ViewModel() {
             milk = state.selectedMilk,
             sugar = state.selectedSugar,
             quantity = state.quantity,
-            unitPrice = state.currentPrice
+            unitPrice = baseUnitPrice
         )
         _uiState.update {
             it.copy(

@@ -4,6 +4,14 @@
     android:viewportWidth="120"
     android:viewportHeight="140">
 
+    <!-- Cup Handle -->
+    <path
+        android:fillColor="#6B3A20"
+        android:pathData="
+        M 105 50
+        C 120 50 120 110 105 110
+        C 112 100 112 60 105 50
+        Z" />
     <!-- Cup Body (Cold Brew - Darkest) -->
     <path
         android:fillColor="#1A0F08"

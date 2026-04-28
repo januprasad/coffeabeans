@@ -315,18 +315,12 @@ fun OrderScreen(viewModel: CoffeeOrderViewModel) {
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(Modifier.height(8.dp))
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    MilkType.entries.forEach { milk ->
-                        OptionChip(
-                            label = milk.label,
-                            isSelected = milk == uiState.selectedMilk,
-                            onClick = { viewModel.selectMilk(milk) }
-                        )
-                    }
-                }
+                GenericSlidingSelector(
+                    options = MilkType.entries,
+                    selectedOption = uiState.selectedMilk,
+                    onOptionSelected = { viewModel.selectMilk(it) },
+                    labelProvider = { it.label }
+                )
 
                 Spacer(Modifier.height(16.dp))
 
@@ -337,18 +331,12 @@ fun OrderScreen(viewModel: CoffeeOrderViewModel) {
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(Modifier.height(8.dp))
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    SugarLevel.entries.forEach { sugar ->
-                        OptionChip(
-                            label = sugar.label,
-                            isSelected = sugar == uiState.selectedSugar,
-                            onClick = { viewModel.selectSugar(sugar) }
-                        )
-                    }
-                }
+                GenericSlidingSelector(
+                    options = SugarLevel.entries,
+                    selectedOption = uiState.selectedSugar,
+                    onOptionSelected = { viewModel.selectSugar(it) },
+                    labelProvider = { it.label }
+                )
 
                 Spacer(Modifier.height(24.dp))
 
@@ -381,14 +369,14 @@ fun OrderScreen(viewModel: CoffeeOrderViewModel) {
                                 Icon(
                                     Icons.Outlined.LocalCafe,
                                     contentDescription = null,
-                                    modifier = Modifier.size(8.dp),
+                                    modifier = Modifier.size(24.dp),
                                     tint = MaterialTheme.colorScheme.onPrimary
                                 )
-                                Spacer(Modifier.width(4.dp))
+                                Spacer(Modifier.width(12.dp))
                                 Text(
                                     text = "Add Order",
                                     style = MaterialTheme.typography.titleLarge.copy(
-                                        fontSize = 8.sp,
+                                        fontSize = 20.sp,
                                         fontWeight = FontWeight.SemiBold
                                     ),
                                     color = MaterialTheme.colorScheme.onPrimary
@@ -408,9 +396,9 @@ fun OrderScreen(viewModel: CoffeeOrderViewModel) {
                             
                             Text(
                                 text = "${uiState.currencySymbol}${"%.2f".format(uiState.totalWithQuantity)}",
-                                style = MaterialTheme.typography.headlineMedium.copy(
+                                style = MaterialTheme.typography.displayMedium.copy(
                                     fontWeight = FontWeight.Bold,
-                                    fontSize = 16.sp
+                                    fontSize = 26.sp
                                 ),
                                 color = MaterialTheme.colorScheme.onPrimary
                             )
@@ -427,7 +415,8 @@ fun OrderScreen(viewModel: CoffeeOrderViewModel) {
             isOpen = showHistory,
             onToggle = { showHistory = !showHistory },
             orders = uiState.currentOrders,
-            currencySymbol = uiState.currencySymbol
+            currencySymbol = uiState.currencySymbol,
+            isRupee = uiState.isRupee
         )
 
         // ── Receipt overlay ──────────────────────────────────────────────────
@@ -446,7 +435,8 @@ fun OrderScreen(viewModel: CoffeeOrderViewModel) {
                 ReceiptScreen(
                     order = order,
                     onDismiss = viewModel::dismissReceipt,
-                    currencySymbol = uiState.currencySymbol
+                    currencySymbol = uiState.currencySymbol,
+                    isRupee = uiState.isRupee
                 )
             }
         }
