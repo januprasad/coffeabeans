@@ -12,11 +12,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ShoppingBag
+import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import com.github.coffeabeans.util.TimeUtils
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -44,6 +47,7 @@ fun OrderScreen(viewModel: CoffeeOrderViewModel) {
 
     val pagerState = rememberPagerState(pageCount = { menu.size })
     var showHistory by remember { mutableStateOf(false) }
+    val greeting = remember { TimeUtils.getGreeting() }
 
     // Sync pager page → ViewModel selected index
     LaunchedEffect(pagerState.currentPage) {
@@ -57,7 +61,7 @@ fun OrderScreen(viewModel: CoffeeOrderViewModel) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(ParchmentBg)
+            .background(MaterialTheme.colorScheme.background)
     ) {
         Column(
             modifier = Modifier
@@ -75,47 +79,69 @@ fun OrderScreen(viewModel: CoffeeOrderViewModel) {
             ) {
                 Column {
                     Text(
-                        text = "GOOD MORNING",
+                        text = greeting.title,
                         style = MaterialTheme.typography.labelMedium.copy(
                             letterSpacing = 2.sp,
-                            color = CoffeeBrown
+                            color = MaterialTheme.colorScheme.primary
                         )
                     )
                     Text(
                         text = "Jane Kate",
                         style = MaterialTheme.typography.displayMedium,
-                        color = TextDark
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                    Text(
+                        text = greeting.message,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    // Sun icon
+                    // Currency Switcher
                     Box(
                         modifier = Modifier
                             .size(42.dp)
                             .clip(CircleShape)
-                            .background(MilkFoam),
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                            .clickable { viewModel.toggleCurrency() },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = if (uiState.isRupee) "₹" else "$",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+
+                    // Theme Switcher
+                    Box(
+                        modifier = Modifier
+                            .size(42.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                            .clickable { viewModel.toggleTheme() },
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            Icons.Outlined.WbSunny,
+                            if (uiState.isDarkTheme) Icons.Outlined.DarkMode else Icons.Outlined.WbSunny,
                             contentDescription = "Theme",
-                            tint = CoffeeBrown,
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(20.dp)
                         )
                     }
                     // Bag icon with badge
-                    Box {
+                    Box(modifier = Modifier.clickable { showHistory = true }) {
                         Box(
                             modifier = Modifier
                                 .size(42.dp)
                                 .clip(CircleShape)
-                                .background(MilkFoam),
+                                .background(MaterialTheme.colorScheme.surfaceVariant),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 Icons.Filled.ShoppingBag,
                                 contentDescription = "Orders",
-                                tint = CoffeeBeans,
+                                tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -174,14 +200,14 @@ fun OrderScreen(viewModel: CoffeeOrderViewModel) {
                     Text(
                         text = coffee.name,
                         style = MaterialTheme.typography.displayLarge.copy(fontSize = 30.sp),
-                        color = TextDark,
+                        color = MaterialTheme.colorScheme.onBackground,
                         textAlign = TextAlign.Center
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
                         text = coffee.tagline,
                         style = MaterialTheme.typography.titleMedium.copy(
-                            color = CoffeeBrown,
+                            color = MaterialTheme.colorScheme.primary,
                             letterSpacing = 0.5.sp
                         ),
                         textAlign = TextAlign.Center
@@ -190,7 +216,7 @@ fun OrderScreen(viewModel: CoffeeOrderViewModel) {
                     Text(
                         text = coffee.description,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = TextLight,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.padding(horizontal = 32.dp)
                     )
@@ -212,7 +238,7 @@ fun OrderScreen(viewModel: CoffeeOrderViewModel) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
-                    .background(WarmWhite)
+                    .background(MaterialTheme.colorScheme.surface)
                     .padding(horizontal = 24.dp, vertical = 20.dp)
             ) {
 
@@ -228,26 +254,26 @@ fun OrderScreen(viewModel: CoffeeOrderViewModel) {
                             style = MaterialTheme.typography.labelMedium.copy(
                                 letterSpacing = 1.5.sp
                             ),
-                            color = TextDark
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(Modifier.height(2.dp))
                         Text(
                             "← swipe to change →",
                             style = MaterialTheme.typography.labelSmall,
-                            color = TextLight
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     Column(horizontalAlignment = Alignment.End) {
                         Text(
                             "Price",
                             style = MaterialTheme.typography.labelSmall,
-                            color = TextLight
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
-                            "${"$"}${"%.2f".format(uiState.currentPrice)}",
+                            "${uiState.currencySymbol}${"%.2f".format(uiState.currentPrice)}",
                             style = MaterialTheme.typography.displayMedium.copy(
                                 fontSize = 28.sp,
-                                color = TextDark
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         )
                     }
@@ -285,7 +311,7 @@ fun OrderScreen(viewModel: CoffeeOrderViewModel) {
                 Text(
                     "MILK",
                     style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 1.5.sp),
-                    color = TextDark
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(Modifier.height(8.dp))
                 FlowRow(
@@ -307,7 +333,7 @@ fun OrderScreen(viewModel: CoffeeOrderViewModel) {
                 Text(
                     "SUGAR",
                     style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 1.5.sp),
-                    color = TextDark
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(Modifier.height(8.dp))
                 FlowRow(
@@ -343,7 +369,7 @@ fun OrderScreen(viewModel: CoffeeOrderViewModel) {
                             .weight(1f)
                             .height(54.dp),
                         shape = RoundedCornerShape(50),
-                        colors = ButtonDefaults.buttonColors(containerColor = CoffeeBeans)
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                     ) {
                         // coffee cup icon drawn inline
                         Text("☕", fontSize = 18.sp)
@@ -353,13 +379,13 @@ fun OrderScreen(viewModel: CoffeeOrderViewModel) {
                             style = MaterialTheme.typography.titleLarge.copy(
                                 fontFamily = PlayfairDisplay
                             ),
-                            color = WarmWhite
+                            color = MaterialTheme.colorScheme.onPrimary
                         )
                         Spacer(Modifier.weight(1f))
                         Text(
-                            text = "${"$"}${"%.2f".format(uiState.totalWithQuantity)}",
+                            text = "${uiState.currencySymbol}${"%.2f".format(uiState.totalWithQuantity)}",
                             style = MaterialTheme.typography.titleLarge,
-                            color = WarmWhite
+                            color = MaterialTheme.colorScheme.onPrimary
                         )
                     }
                 }
@@ -372,7 +398,8 @@ fun OrderScreen(viewModel: CoffeeOrderViewModel) {
         HistorySidebar(
             isOpen = showHistory,
             onToggle = { showHistory = !showHistory },
-            orders = uiState.currentOrders
+            orders = uiState.currentOrders,
+            currencySymbol = uiState.currencySymbol
         )
 
         // ── Receipt overlay ──────────────────────────────────────────────────
@@ -390,7 +417,8 @@ fun OrderScreen(viewModel: CoffeeOrderViewModel) {
             uiState.lastPlacedOrder?.let { order ->
                 ReceiptScreen(
                     order = order,
-                    onDismiss = viewModel::dismissReceipt
+                    onDismiss = viewModel::dismissReceipt,
+                    currencySymbol = uiState.currencySymbol
                 )
             }
         }

@@ -46,7 +46,7 @@ fun PageIndicator(
                 modifier = Modifier
                     .size(if (isSelected) 24.dp else 7.dp, 7.dp)
                     .clip(CircleShape)
-                    .background(if (isSelected) CoffeeBrown else MilkFoam)
+                    .background(if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
             )
         }
     }
@@ -67,7 +67,7 @@ fun SlidingSizeSelector(
             .fillMaxWidth()
             .height(72.dp)
             .clip(RoundedCornerShape(16.dp))
-            .background(MilkFoam)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
             .padding(4.dp)
     ) {
         val maxWidth = maxWidth
@@ -90,14 +90,14 @@ fun SlidingSizeSelector(
                 .fillMaxHeight()
                 .padding(2.dp)
                 .clip(RoundedCornerShape(12.dp))
-                .background(CoffeeBrown)
+                .background(MaterialTheme.colorScheme.primary)
         )
 
         Row(modifier = Modifier.fillMaxWidth()) {
             sizes.forEach { size ->
                 val isSelected = size == selectedSize
                 val contentColor by animateColorAsState(
-                    targetValue = if (isSelected) WarmWhite else TextMedium,
+                    targetValue = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                     animationSpec = spring(stiffness = Spring.StiffnessLow),
                     label = "contentColor"
                 )
@@ -129,7 +129,7 @@ fun SlidingSizeSelector(
                                 fontSize = 10.sp,
                                 fontFamily = PlayfairDisplay
                             ),
-                            color = if (isSelected) Color(0xFFDEB895) else TextLight
+                            color = if (isSelected) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                         )
                     }
                 }
@@ -145,9 +145,9 @@ fun OptionChip(
     isSelected: Boolean,
     onClick: () -> Unit
 ) {
-    val bg      = if (isSelected) CoffeeBrown else Color.Transparent
-    val textC   = if (isSelected) WarmWhite   else TextMedium
-    val border  = if (isSelected) CoffeeBrown else MilkFoam
+    val bg      = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent
+    val textC   = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+    val border  = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
 
     Box(
         modifier = Modifier
@@ -185,7 +185,7 @@ fun QuantityControl(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = modifier
             .clip(RoundedCornerShape(50))
-            .background(MilkFoam)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
             .padding(horizontal = 4.dp, vertical = 4.dp)
     ) {
         // Minus
@@ -193,7 +193,7 @@ fun QuantityControl(
             modifier = Modifier
                 .size(38.dp)
                 .clip(CircleShape)
-                .background(WarmWhite)
+                .background(MaterialTheme.colorScheme.surface)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
@@ -201,13 +201,13 @@ fun QuantityControl(
                 ),
             contentAlignment = Alignment.Center
         ) {
-            Text("−", style = MaterialTheme.typography.titleLarge, color = TextDark)
+            Text("−", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
         }
 
         Text(
             text = quantity.toString(),
             style = MaterialTheme.typography.titleLarge.copy(fontSize = 18.sp),
-            color = TextDark,
+            color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
             modifier = Modifier.widthIn(min = 20.dp),
         )
@@ -217,7 +217,7 @@ fun QuantityControl(
             modifier = Modifier
                 .size(38.dp)
                 .clip(CircleShape)
-                .background(WarmWhite)
+                .background(MaterialTheme.colorScheme.surface)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
@@ -225,7 +225,7 @@ fun QuantityControl(
                 ),
             contentAlignment = Alignment.Center
         ) {
-            Text("+", style = MaterialTheme.typography.titleLarge, color = TextDark)
+            Text("+", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
         }
     }
 }

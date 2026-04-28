@@ -37,7 +37,8 @@ import java.util.*
 fun HistorySidebar(
     isOpen: Boolean,
     onToggle: () -> Unit,
-    orders: List<OrderItem>
+    orders: List<OrderItem>,
+    currencySymbol: String = "$"
 ) {
     val configuration = LocalConfiguration.current
     val screenWidth = configuration.screenWidthDp.dp
@@ -149,7 +150,7 @@ fun HistorySidebar(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     items(orders) { order ->
-                        HistoryCard(order)
+                        HistoryCard(order, currencySymbol)
                     }
                 }
             }
@@ -192,7 +193,7 @@ fun CoffeeBeanDecoration(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun HistoryCard(order: OrderItem) {
+fun HistoryCard(order: OrderItem, currencySymbol: String = "$") {
     val dateFormat = remember { SimpleDateFormat("EEE h:mm", Locale.getDefault()) }
     
     Box(
@@ -251,7 +252,7 @@ fun HistoryCard(order: OrderItem) {
                 )
                 
                 Text(
-                    text = "$${"%.2f".format(order.totalPrice)}",
+                    text = "${currencySymbol}${"%.2f".format(order.totalPrice)}",
                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
                     color = Color.White,
                     fontWeight = FontWeight.Bold

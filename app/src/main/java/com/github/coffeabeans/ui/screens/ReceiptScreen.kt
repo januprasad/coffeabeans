@@ -38,7 +38,8 @@ import kotlin.math.floor
 @Composable
 fun ReceiptScreen(
     order: OrderItem,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    currencySymbol: String = "$"
 ) {
     // dim backdrop
     Box(
@@ -213,7 +214,7 @@ fun ReceiptScreen(
                             modifier = Modifier.width(40.dp)
                         )
                         Text(
-                            "${"$"}${"%.2f".format(order.coffee.basePrice * order.size.multiplier * order.quantity)}",
+                            "${currencySymbol}${"%.2f".format(order.coffee.basePrice * order.size.multiplier * order.quantity)}",
                             style = MaterialTheme.typography.bodyMedium,
                             color = TextDark,
                             textAlign = TextAlign.End,
@@ -247,7 +248,7 @@ fun ReceiptScreen(
                                 modifier = Modifier.width(40.dp)
                             )
                             Text(
-                                "${"$"}${"%.2f".format(order.milk.extraCost)}",
+                                "${currencySymbol}${"%.2f".format(order.milk.extraCost)}",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = TextMedium,
                                 textAlign = TextAlign.End,
@@ -269,7 +270,7 @@ fun ReceiptScreen(
                             Text("1", style = MaterialTheme.typography.labelSmall, color = TextMedium,
                                 textAlign = TextAlign.Center, modifier = Modifier.width(40.dp))
                             Text(
-                                "\$0.50",
+                                "${currencySymbol}0.50",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = TextMedium,
                                 textAlign = TextAlign.End,
@@ -293,7 +294,7 @@ fun ReceiptScreen(
                         Text("1", style = MaterialTheme.typography.labelSmall, color = TextMedium,
                             textAlign = TextAlign.Center, modifier = Modifier.width(40.dp))
                         Text(
-                            "\$0.00",
+                            "${currencySymbol}0.00",
                             style = MaterialTheme.typography.labelSmall,
                             color = TextMedium,
                             textAlign = TextAlign.End,
@@ -316,9 +317,9 @@ fun ReceiptScreen(
                         .fillMaxWidth()
                         .padding(horizontal = 24.dp)
                 ) {
-                    PriceRow("Subtotal", subtotal)
+                    PriceRow("Subtotal", subtotal, currencySymbol)
                     Spacer(Modifier.height(4.dp))
-                    PriceRow("Tax (8%)", tax)
+                    PriceRow("Tax (8%)", tax, currencySymbol)
                 }
 
                 Spacer(Modifier.height(10.dp))
@@ -341,7 +342,7 @@ fun ReceiptScreen(
                         color = TextDark
                     )
                     Text(
-                        "${"$"}${"%.2f".format(total)}",
+                        "${currencySymbol}${"%.2f".format(total)}",
                         fontFamily = FontFamily.Serif,
                         fontWeight = FontWeight.ExtraBold,
                         fontSize = 26.sp,
@@ -454,14 +455,14 @@ fun ReceiptScreen(
 }
 
 @Composable
-private fun PriceRow(label: String, amount: Float) {
+private fun PriceRow(label: String, amount: Float, currencySymbol: String) {
     Row(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Text(label, style = MaterialTheme.typography.bodyMedium, color = TextMedium)
         Text(
-            "${"$"}${"%.2f".format(amount)}",
+            "${currencySymbol}${"%.2f".format(amount)}",
             style = MaterialTheme.typography.bodyMedium,
             color = TextDark
         )

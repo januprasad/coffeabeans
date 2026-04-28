@@ -21,16 +21,25 @@ data class CoffeeOrderUiState(
     val quantity: Int = 1,
     val currentOrders: List<OrderItem> = emptyList(),
     val lastPlacedOrder: OrderItem? = null,
-    val showReceipt: Boolean = false
+    val showReceipt: Boolean = false,
+    val isDarkTheme: Boolean = false,
+    val isRupee: Boolean = false
 ) {
     val selectedCoffee: CoffeeItem? get() = coffeeMenu.getOrNull(selectedCoffeeIndex)
+    
+    private val conversionRate = 83.0f
+
     val currentPrice: Float get() {
         val coffee = selectedCoffee ?: return 0f
         val sizePrice = coffee.basePrice * selectedSize.multiplier
         val milkPrice = selectedMilk.extraCost
-        return sizePrice + milkPrice
+        val basePrice = sizePrice + milkPrice
+        return if (isRupee) basePrice * conversionRate else basePrice
     }
+    
     val totalWithQuantity: Float get() = currentPrice * quantity
+    
+    val currencySymbol: String get() = if (isRupee) "₹" else "$"
 }
 
 class CoffeeOrderViewModel : ViewModel() {
@@ -92,5 +101,13 @@ class CoffeeOrderViewModel : ViewModel() {
 
     fun dismissReceipt() {
         _uiState.update { it.copy(showReceipt = false) }
+    }
+
+    fun toggleTheme() {
+        _uiState.update { it.copy(isDarkTheme = !it.isDarkTheme) }
+    }
+
+    fun toggleCurrency() {
+        _uiState.update { it.copy(isRupee = !it.isRupee) }
     }
 }

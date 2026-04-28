@@ -4,6 +4,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.github.coffeabeans.ui.screens.OrderScreen
 import com.github.coffeabeans.ui.theme.CoffeaBeansTheme
@@ -14,8 +16,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            CoffeaBeansTheme {
-                val viewModel: CoffeeOrderViewModel = viewModel()
+            val viewModel: CoffeeOrderViewModel = viewModel()
+            val uiState by viewModel.uiState.collectAsState()
+            
+            CoffeaBeansTheme(darkTheme = uiState.isDarkTheme) {
                 OrderScreen(viewModel = viewModel)
             }
         }
